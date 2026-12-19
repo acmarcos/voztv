@@ -37,7 +37,7 @@ jobs:
       - name: Aceitar licenças e instalar SDK
         run: |
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-37"
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-37.0"
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
