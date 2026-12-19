@@ -87,6 +87,9 @@ class VoiceWakeRecognizer(
 
     fun setForegroundActive(active: Boolean) {
         mainHandler.post {
+            // O callback de permissão também pode atualizar o foreground. Ignorar
+            // estados repetidos evita cancelar e reabrir o microfone sem necessidade.
+            if (isForegroundActive == active) return@post
             isForegroundActive = active
             if (!active) {
                 stopAllInternal(Mode.IDLE)
@@ -161,34 +164,47 @@ class VoiceWakeRecognizer(
 
     private fun startWakeListeningInternal() {
         if (!isForegroundActive || !wakeEnabled || isPausedForTts || !isAvailable) return
+        // ON_RESUME e a confirmação da permissão podem chegar quase juntos. Não
+        // reinicie uma sessão que já está ouvindo (isso causa ERROR_RECOGNIZER_BUSY).
+        if (currentMode == Mode.WAKE_LISTENING && isListeningSessionActive) return
         setMode(Mode.WAKE_LISTENING)
         beginListeningSession()
     }
 
     private fun startActiveListeningInternal() {
         if (!isAvailable) return
+        if (currentMode == Mode.ACTIVE_LISTENING && isListeningSessionActive) return
         setMode(Mode.ACTIVE_LISTENING)
         onPartialText("")
+        if (isListeningSessionActive) {
+            // Troca da escuta da palavra-chave para a captura do comando: encerra
+            // a sessão antiga e aguarda o serviço liberar o microfone antes de abrir
+            // a nova, em vez de chamar startListening duas vezes em sequência.
+            cancelCurrentSession()
+            scheduleActiveTimeout()
+            scheduleRestart(DELAY_SESSION_SWITCH_MS, Mode.ACTIVE_LISTENING)
+            return
+        }
         scheduleActiveTimeout()
         beginListeningSession()
     }
 
     private fun beginListeningSession() {
         cancelScheduledCallbacks()
-        if (currentMode == Mode.ACTIVE_LISTENING) {
-            scheduleActiveTimeout()
-        }
+        if (currentMode == Mode.ACTIVE_LISTENING) scheduleActiveTimeout()
+        // SpeechRecognizer não aceita startListening enquanto a sessão anterior
+        // ainda está ativa. Os pontos de entrada acima são idempotentes; aqui
+        // também protegemos contra chamadas duplicadas no mesmo ciclo de UI.
+        if (isListeningSessionActive) return
         try {
             val sr = ensureRecognizer()
-            if (isListeningSessionActive) {
-                sr.cancel()
-                isListeningSessionActive = false
-            }
             isListeningSessionActive = true
             sr.startListening(recognizerIntent)
         } catch (e: Exception) {
             isListeningSessionActive = false
             Log.e(TAG, "Erro ao iniciar escuta", e)
+            // Um reconhecedor que falhou ao iniciar pode permanecer ocupado.
+            destroyRecognizer()
             scheduleRestart(DELAY_ERROR_BASE_MS, currentMode)
         }
     }
@@ -242,8 +258,12 @@ class VoiceWakeRecognizer(
         val runnable = Runnable {
             if (currentMode == Mode.ACTIVE_LISTENING) {
                 onPartialText("")
+                // O timeout precisa encerrar a captura ativa antes de voltar à
+                // palavra de ativação; apenas trocar o modo deixava a sessão antiga
+                // ocupando o microfone e bloqueava o próximo startListening.
+                cancelCurrentSession()
                 if (wakeEnabled && isForegroundActive && !isPausedForTts) {
-                    startWakeListeningInternal()
+                    scheduleRestart(DELAY_NORMAL_RESTART_MS, Mode.WAKE_LISTENING)
                 } else {
                     stopAllInternal(Mode.IDLE)
                 }
@@ -295,7 +315,9 @@ class VoiceWakeRecognizer(
         override fun onBufferReceived(buffer: ByteArray?) = Unit
 
         override fun onEndOfSpeech() {
-            isListeningSessionActive = false
+            // A sessão só termina em onResults/onError. Marcar como inativa aqui
+            // permite que outro evento de lifecycle inicie uma segunda captura
+            // antes de o serviço entregar o resultado final.
             _rmsLevel.value = 0f
         }
 
@@ -340,10 +362,12 @@ class VoiceWakeRecognizer(
                 return
             }
 
-            if (wakeEnabled) {
-                scheduleRestart(delayMs, Mode.WAKE_LISTENING)
-            } else {
-                setMode(Mode.IDLE)
+            when {
+                currentMode == Mode.ACTIVE_LISTENING -> {
+                    scheduleRestart(delayMs, Mode.ACTIVE_LISTENING)
+                }
+                wakeEnabled -> scheduleRestart(delayMs, Mode.WAKE_LISTENING)
+                else -> setMode(Mode.IDLE)
             }
         }
 
@@ -478,6 +502,7 @@ class VoiceWakeRecognizer(
         private const val TAG = "VozTvWake"
         private const val DELAY_NORMAL_RESTART_MS = 450L
         private const val DELAY_BUSY_RETRY_MS = 1400L
+        private const val DELAY_SESSION_SWITCH_MS = 350L
         private const val DELAY_ERROR_BASE_MS = 1100L
         private const val ACTIVE_COMMAND_TIMEOUT_MS = 10_000L
     }
