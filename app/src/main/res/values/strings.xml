@@ -1,0 +1,82 @@
+<resources>
+    <string name="app_name">VozTV</string>
+
+    <!-- Navegação -->
+    <string name="nav_assistant">Assistente</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_history">Histórico</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Estados do Assistente -->
+    <string name="state_idle">Pronto para ouvir</string>
+    <string name="state_wake_listening">Aguardando “Oi assistente”</string>
+    <string name="state_active_listening">Ouvindo seu comando…</string>
+    <string name="state_processing">Processando…</string>
+    <string name="state_speaking">Respondendo em voz…</string>
+    <string name="state_permission_needed">Permissão de microfone necessária</string>
+    <string name="state_unavailable">Reconhecimento de voz indisponível</string>
+
+    <!-- Ações e dicas -->
+    <string name="wake_hint">Diga “Oi assistente” seguido do comando ou toque no anel</string>
+    <string name="tap_to_speak">Falar agora</string>
+    <string name="tap_to_stop">Parar escuta</string>
+    <string name="stop_speaking">Silenciar voz</string>
+    <string name="grant_microphone">Permitir microfone</string>
+    <string name="permission_rationale">O VozTV precisa do microfone para ouvir o comando “Oi assistente” e controlar o UniTV V10 por voz.</string>
+    <string name="command_input_hint">Digite um comando ou pergunta…</string>
+    <string name="send_command">Enviar comando</string>
+
+    <!-- Controle TV / Atalhos -->
+    <string name="quick_controls_title">Atalhos rápidos</string>
+    <string name="quick_youtube_music">Tocar música no YouTube</string>
+    <string name="quick_open_unitv">Abrir UniTV</string>
+    <string name="quick_volume_down">Diminuir volume</string>
+    <string name="quick_volume_up">Aumentar volume</string>
+    <string name="quick_mute">Mudo</string>
+    <string name="quick_play_pause">Pausar / Tocar</string>
+    <string name="quick_home">Início da TV</string>
+
+    <!-- Apps -->
+    <string name="apps_title">Aplicativos do UniTV</string>
+    <string name="apps_subtitle">Toque para abrir ou diga “Abrir nome do app”</string>
+    <string name="apps_search_hint">Buscar aplicativo…</string>
+    <string name="apps_empty">Nenhum aplicativo encontrado neste dispositivo.</string>
+    <string name="apps_refresh">Atualizar lista</string>
+    <string name="apps_open_cd">Abrir %1$s</string>
+
+    <!-- Histórico -->
+    <string name="history_title">Atividade recente</string>
+    <string name="history_empty_title">Nenhum comando ainda</string>
+    <string name="history_empty_tip">Diga “Oi assistente, abrir YouTube” ou “tocar música sertaneja no YouTube”.</string>
+    <string name="history_clear">Limpar histórico</string>
+
+    <!-- Configurações -->
+    <string name="settings_title">Ajustes do VozTV</string>
+    <string name="settings_wake_title">Escuta contínua “Oi assistente”</string>
+    <string name="settings_wake_desc">Mantém o microfone pronto em primeiro plano para acordar o assistente por voz.</string>
+    <string name="settings_wake_phrase">Frase de ativação</string>
+    <string name="settings_tts_title">Síntese de voz (pt-BR)</string>
+    <string name="settings_tts_desc">Lê respostas e confirmações em voz alta em português do Brasil.</string>
+    <string name="settings_tts_rate">Velocidade da fala</string>
+    <string name="settings_tts_pitch">Tom da voz</string>
+    <string name="settings_test_voice">Testar voz pt-BR</string>
+    <string name="settings_keep_screen">Manter tela ligada</string>
+    <string name="settings_keep_screen_desc">Ideal para usar o UniTV V10 como central de voz sempre ativa.</string>
+    <string name="settings_device_info">Otimizado para Android 10 • armv7a • 2 GB RAM</string>
+    <string name="settings_tts_ready">Voz pt-BR ativa</string>
+    <string name="settings_tts_fallback">Usando voz padrão do sistema</string>
+
+    <!-- Aviso de IA (modo offline) -->
+    <string name="ai_demo_notice">Respostas de IA limitadas (modo offline, sem conta Google). Comandos de apps, YouTube e volume funcionam normalmente.</string>
+
+    <!-- Descrições de acessibilidade -->
+    <string name="cd_assistant_orb">Botão principal de voz do assistente</string>
+    <string name="cd_ambient_backdrop">Fundo luminoso do assistente</string>
+    <string name="cd_repeat_command">Repetir comando</string>
+    <string name="cd_clear_search">Limpar busca</string>
+    <string name="cd_volume_control">Controle de volume</string>
+    <string name="cd_ai_badge">Aviso de modo demonstração</string>
+    <string name="cd_speak_response">Ouvir resposta</string>
+    <string name="cd_mute_toggle">Alternar mudo</string>
+    <string name="cd_app_icon">Ícone do aplicativo %1$s</string>
+</resources>

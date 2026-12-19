@@ -1,0 +1,6 @@
+{
+  "name": "VozTV",
+  "description": "Assistente virtual por voz em português ativado por \"Oi assistente\" para controlar o receptor UniTV V10, abrir apps, tocar músicas no YouTube e responder perguntas com síntese de voz pt-BR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

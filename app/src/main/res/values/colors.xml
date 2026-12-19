@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="voztv_midnight">#FF070B14</color>
+    <color name="voztv_cyan">#FF00D2FF</color>
+    <color name="voztv_azure">#FF3A7BD5</color>
+    <color name="voztv_teal">#FF00E5B8</color>
+</resources>
